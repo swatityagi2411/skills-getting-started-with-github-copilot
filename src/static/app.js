@@ -37,12 +37,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const spotsLeft = details.max_participants - details.participants.length;
 
-        // Build participants HTML (avatar + email). Show placeholder if none.
+        // Build participants HTML (avatar + email) and include a delete button.
         const participantsHtml = details.participants && details.participants.length
           ? details.participants.map(email => `
-              <li class="participant-item">
+              <li class="participant-item" data-activity="${escapeHtml(name)}" data-email="${escapeHtml(email)}">
                 <span class="avatar">${escapeHtml(getInitials(email))}</span>
                 <span class="participant-name">${escapeHtml(email)}</span>
+                <button class="delete-btn" title="Unregister">&times;</button>
               </li>`).join("")
           : `<li class="participant-item empty">No participants yet</li>`;
 
@@ -61,6 +62,42 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
 
         activitiesList.appendChild(activityCard);
+
+        // Attach delete handlers for participants within this activity card
+        const deleteButtons = activityCard.querySelectorAll('.delete-btn');
+        deleteButtons.forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            // Prevent any other actions
+            e.stopPropagation();
+            const li = btn.closest('.participant-item');
+            const email = li && li.dataset.email;
+            const activityName = li && li.dataset.activity;
+            if (!email || !activityName) return;
+
+            try {
+              const resp = await fetch(`/activities/${encodeURIComponent(activityName)}/participants?email=${encodeURIComponent(email)}`, { method: 'DELETE' });
+              const result = await resp.json();
+              if (resp.ok) {
+                messageDiv.textContent = result.message;
+                messageDiv.className = 'success';
+                messageDiv.classList.remove('hidden');
+                // Refresh the activities list
+                fetchActivities();
+              } else {
+                messageDiv.textContent = result.detail || 'Failed to unregister participant';
+                messageDiv.className = 'error';
+                messageDiv.classList.remove('hidden');
+              }
+
+              setTimeout(() => messageDiv.classList.add('hidden'), 4000);
+            } catch (err) {
+              console.error('Error unregistering participant:', err);
+              messageDiv.textContent = 'Failed to unregister. Please try again.';
+              messageDiv.className = 'error';
+              messageDiv.classList.remove('hidden');
+            }
+          });
+        });
 
         // Add option to select dropdown
         const option = document.createElement("option");

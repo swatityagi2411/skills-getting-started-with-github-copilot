@@ -99,6 +99,23 @@ section h3 {
   font-size: 14px;
 }
 
+/* Delete button inside participant pill */
+.participant-item .delete-btn {
+  background: transparent;
+  border: none;
+  color: #c62828;
+  font-weight: 700;
+  margin-left: 8px;
+  cursor: pointer;
+  padding: 0 6px;
+  border-radius: 6px;
+  line-height: 1;
+}
+
+.participant-item .delete-btn:hover {
+  background: rgba(198,40,40,0.08);
+}
+
 .participant-item.empty {
   background-color: #fafafa;
   border-color: #eee;
